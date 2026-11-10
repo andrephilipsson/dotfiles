@@ -1,22 +1,12 @@
 [[ -o interactive ]] || return
 
-# Login shells have already read this; also support /bin/zsh from tmux.
+# Login shells have already read this; also support non-login shells.
 if [[ ! -o login ]]; then
   source "$ZDOTDIR/.zprofile"
 fi
 
-if [[ -t 0 ]]; then
-  export GPG_TTY=$TTY
-fi
-
-alias cat='bat'
 alias e='exit'
 alias g='git'
-alias ls='eza'
-alias l='eza -l'
-alias ll='eza -la'
-alias t='tmux'
-alias vim='nvim'
 
 HISTFILE="$HOME/.zsh_history"
 HISTSIZE=100000
@@ -26,11 +16,6 @@ setopt HIST_VERIFY HIST_IGNORE_SPACE
 setopt AUTO_CD INTERACTIVE_COMMENTS
 
 bindkey -e
-
-# Load OrbStack's completion paths before starting completion.
-if [[ -f "$HOME/.orbstack/shell/init.zsh" ]]; then
-  source "$HOME/.orbstack/shell/init.zsh"
-fi
 
 typeset -U fpath
 fpath=("$ZDOTDIR/functions" /opt/homebrew/share/zsh/site-functions $fpath)
@@ -45,8 +30,6 @@ _main_complete() {
   if [[ -f "$_comp_dumpfile" && ( ! -f "$_comp_dumpfile.zwc" || "$_comp_dumpfile" -nt "$_comp_dumpfile.zwc" ) ]]; then
     zcompile "$_comp_dumpfile"
   fi
-  # compinit replaces completion widgets; restore their suggestion wrappers.
-  (( $+functions[_zsh_autosuggest_bind_widgets] )) && _zsh_autosuggest_bind_widgets
   unfunction _main_complete
   autoload -Uz _main_complete
   _main_complete "$@"
@@ -62,55 +45,6 @@ zstyle ':completion:*' matcher-list '' 'm:{a-zA-Z}={A-Za-z}'
 
 autoload -Uz prompt-init
 prompt-init
-
-# Also enable Ghostty integration in shells started from tmux.
-if [[ -n "$GHOSTTY_RESOURCES_DIR" && -r "$GHOSTTY_RESOURCES_DIR/shell-integration/zsh/ghostty-integration" ]]; then
-  source "$GHOSTTY_RESOURCES_DIR/shell-integration/zsh/ghostty-integration"
-fi
-
-# fzf: Ctrl+R searches history; Ctrl+T selects files; Alt+C selects directories.
-if [[ -r /opt/homebrew/opt/fzf/shell/completion.zsh ]]; then
-  source /opt/homebrew/opt/fzf/shell/completion.zsh
-fi
-if [[ -r /opt/homebrew/opt/fzf/shell/key-bindings.zsh ]]; then
-  source /opt/homebrew/opt/fzf/shell/key-bindings.zsh
-fi
-
-# Bind once at the first prompt, and once when completion initializes.
-ZSH_AUTOSUGGEST_MANUAL_REBIND=1
-if [[ -r /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]]; then
-  source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
-fi
-if [[ -r /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then
-  source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
-fi
-
-# This plugin must load after syntax highlighting.
-if [[ -r /opt/homebrew/share/zsh-history-substring-search/zsh-history-substring-search.zsh ]]; then
-  source /opt/homebrew/share/zsh-history-substring-search/zsh-history-substring-search.zsh
-
-  # Move between lines before searching history, including at the buffer's end.
-  _up-line-or-history-search() {
-    if [[ $LBUFFER == *$'\n'* ]]; then
-      zle .up-line-or-history
-    else
-      zle history-substring-search-up
-    fi
-  }
-  _down-line-or-history-search() {
-    if [[ $RBUFFER == *$'\n'* ]]; then
-      zle .down-line-or-history
-    else
-      zle history-substring-search-down
-    fi
-  }
-  zle -N _up-line-or-history-search
-  zle -N _down-line-or-history-search
-  bindkey '^[[A' _up-line-or-history-search
-  bindkey '^[[B' _down-line-or-history-search
-  bindkey '^[OA' _up-line-or-history-search
-  bindkey '^[OB' _down-line-or-history-search
-fi
 
 # Activate after PATH setup. Keep directory/command updates, but do no external
 # work for an empty Enter. Activation already applies the initial environment.

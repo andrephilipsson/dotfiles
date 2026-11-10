@@ -1,97 +1,59 @@
 min_version = "2026.10.18"
 
 [bootstrap.packages]
-"brew:bat" = "latest"
-"brew:cloc" = "latest"
-"brew:eza" = "latest"
-"brew:ffmpeg" = "latest"
-"brew:fzf" = "latest"
-"brew:gh" = "latest"
-"brew:git" = "latest"
-"brew:git-lfs" = "latest"
-"brew:gnupg" = "latest"
-"brew:jq" = "latest"
 "brew:mas" = "latest"
-"brew:neovim" = "latest"
-"brew:openssl@4" = "latest"
-"brew:pam-reattach" = "latest"
-"brew:ripgrep" = "latest"
-"brew:svtplay-dl" = "latest"
-"brew:tmux" = "latest"
-"brew:tree" = "latest"
-"brew:yt-dlp" = "latest"
-"brew:zsh" = "latest"
-"brew:zsh-autosuggestions" = "latest"
-"brew:zsh-history-substring-search" = "latest"
-"brew:zsh-syntax-highlighting" = "latest"
 
-"brew-cask:1password" = "latest"
-"brew-cask:1password-cli" = "latest"
 "brew-cask:amp-app" = "latest"
-"brew-cask:android-studio" = "latest"
 "brew-cask:arq" = "latest"
 "brew-cask:cleanshot" = "latest"
-"brew-cask:discord" = "latest"
-"brew-cask:ghostty" = "latest"
 "brew-cask:google-chrome" = "latest"
-"brew-cask:istat-menus" = "latest"
 "brew-cask:karabiner-elements" = "latest"
-"brew-cask:microsoft-excel" = "latest"
-"brew-cask:microsoft-outlook" = "latest"
-"brew-cask:microsoft-teams" = "latest"
-"brew-cask:microsoft-word" = "latest"
 "brew-cask:obsidian" = "latest"
-"brew-cask:orbstack" = "latest"
+"brew-cask:openlogi" = "latest"
 "brew-cask:raycast" = "latest"
 "brew-cask:slack" = "latest"
 "brew-cask:spotify" = "latest"
-"brew-cask:tableplus" = "latest"
 "brew-cask:tailscale-app" = "latest"
-"brew-cask:zed" = "latest"
+
+# Work
+"brew-cask:1password" = "latest"
+"brew-cask:cloudflare-warp" = "latest"
+"brew-cask:microsoft-outlook" = "latest"
+"brew-cask:microsoft-teams" = "latest"
 
 "mas:1502839586" = "latest" # Hand Mirror
 "mas:6720708363" = "latest" # Obsidian Web Clipper
 "mas:6745342698" = "latest" # uBlock Origin Lite
-"mas:497799835" = "latest" # Xcode
 
 [bootstrap.brew]
 adopt = true
 
-# Apply after packages so pam-reattach is installed before sudo loads it.
 [bootstrap.files."/etc/pam.d/sudo_local"]
 owner = "root"
 group = "wheel"
 mode = "0644"
 content = """
-# Touch ID for sudo, including inside tmux.
-auth       optional       /opt/homebrew/lib/pam/pam_reattach.so
+# Touch ID for sudo.
 auth       sufficient     pam_tid.so
 """
 
 [dotfiles]
-"~/.config/bat/config" = { source = "files/.config/bat/config", mode = "symlink" }
-"~/.config/gh/config.yml" = { source = "files/.config/gh/config.yml", mode = "symlink" }
-"~/.config/ghostty/config" = { source = "files/.config/ghostty/config", mode = "symlink" }
 "~/.config/git/config" = { source = "files/.config/git/config", mode = "symlink" }
 "~/.config/git/config-vetyfinder" = { source = "files/.config/git/config-vetyfinder", mode = "symlink" }
 "~/.config/git/ignore" = { source = "files/.config/git/ignore", mode = "symlink" }
 "~/.config/karabiner/karabiner.json" = { source = "files/.config/karabiner/karabiner.json", mode = "symlink" }
-"~/.config/nvim/init.lua" = { source = "files/.config/nvim/init.lua", mode = "symlink" }
 "~/.config/openlogi/config.toml" = { source = "files/.config/openlogi/config.toml", mode = "symlink" }
-"~/.config/tmux/tmux.conf" = { source = "files/.config/tmux/tmux.conf", mode = "symlink" }
-"~/.config/zed/settings.json" = { source = "files/.config/zed/settings.json", mode = "symlink" }
 "~/.config/zsh/.zprofile" = { source = "files/.config/zsh/.zprofile", mode = "symlink" }
 "~/.config/zsh/.zshrc" = { source = "files/.config/zsh/.zshrc", mode = "symlink" }
 "~/.config/zsh/functions/git" = { source = "files/.config/zsh/functions/git", mode = "symlink" }
 "~/.config/zsh/functions/prompt-init" = { source = "files/.config/zsh/functions/prompt-init", mode = "symlink" }
 "~/.config/zsh/functions/scratch" = { source = "files/.config/zsh/functions/scratch", mode = "symlink" }
-"~/.gnupg/gpg-agent.conf" = { source = "files/.gnupg/gpg-agent.conf", mode = "symlink" }
 "~/.hushlogin" = { source = "files/.hushlogin", mode = "symlink" }
 "~/.ssh/config" = { source = "files/.ssh/config", mode = "symlink" }
 "~/.zshenv" = { source = "files/.zshenv", mode = "symlink" }
 
 [bootstrap.user]
-login_shell = "/opt/homebrew/bin/zsh"
+login_shell = "/bin/zsh"
 
 [bootstrap.macos.dock]
 autohide = true
