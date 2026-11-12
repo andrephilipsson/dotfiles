@@ -1,7 +1,14 @@
 min_version = "2026.10.18"
 
 [bootstrap.packages]
+"brew:bat" = "latest"
+"brew:eza" = "latest"
+"brew:fzf" = "latest"
 "brew:mas" = "latest"
+"brew:zsh" = "latest"
+"brew:zsh-autosuggestions" = "latest"
+"brew:zsh-history-substring-search" = "latest"
+"brew:zsh-syntax-highlighting" = "latest"
 
 "brew-cask:amp-app" = "latest"
 "brew-cask:arq" = "latest"
@@ -38,6 +45,7 @@ auth       sufficient     pam_tid.so
 """
 
 [dotfiles]
+"~/.config/bat/config" = { source = "files/.config/bat/config", mode = "symlink" }
 "~/.config/git/config" = { source = "files/.config/git/config", mode = "symlink" }
 "~/.config/git/config-vetyfinder" = { source = "files/.config/git/config-vetyfinder", mode = "symlink" }
 "~/.config/git/ignore" = { source = "files/.config/git/ignore", mode = "symlink" }
@@ -53,7 +61,7 @@ auth       sufficient     pam_tid.so
 "~/.zshenv" = { source = "files/.zshenv", mode = "symlink" }
 
 [bootstrap.user]
-login_shell = "/bin/zsh"
+login_shell = "/opt/homebrew/bin/zsh"
 
 [bootstrap.macos.dock]
 autohide = true
