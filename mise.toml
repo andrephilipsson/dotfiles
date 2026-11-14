@@ -6,6 +6,7 @@ min_version = "2026.10.18"
 "brew:fish" = "latest"
 "brew:fzf" = "latest"
 "brew:mas" = "latest"
+"brew:neovim" = "latest"
 
 "brew-cask:amp-app" = "latest"
 "brew-cask:arq" = "latest"
@@ -51,6 +52,7 @@ auth       sufficient     pam_tid.so
 "~/.config/git/config-vetyfinder" = { source = "files/.config/git/config-vetyfinder", mode = "symlink" }
 "~/.config/git/ignore" = { source = "files/.config/git/ignore", mode = "symlink" }
 "~/.config/karabiner/karabiner.json" = { source = "files/.config/karabiner/karabiner.json", mode = "symlink" }
+"~/.config/nvim/init.lua" = { source = "files/.config/nvim/init.lua", mode = "symlink" }
 "~/.config/openlogi/config.toml" = { source = "files/.config/openlogi/config.toml", mode = "symlink" }
 "~/.hushlogin" = { source = "files/.hushlogin", mode = "symlink" }
 "~/.ssh/config" = { source = "files/.ssh/config", mode = "symlink" }

@@ -29,6 +29,9 @@ end
 function ll --wraps eza
     eza -la $argv
 end
+function vim --wraps nvim
+    nvim $argv
+end
 
 # fzf: Ctrl+R searches history; Ctrl+T selects files; Alt+C selects directories.
 if test -r /opt/homebrew/opt/fzf/shell/key-bindings.fish
