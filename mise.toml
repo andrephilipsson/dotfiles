@@ -3,12 +3,9 @@ min_version = "2026.10.18"
 [bootstrap.packages]
 "brew:bat" = "latest"
 "brew:eza" = "latest"
+"brew:fish" = "latest"
 "brew:fzf" = "latest"
 "brew:mas" = "latest"
-"brew:zsh" = "latest"
-"brew:zsh-autosuggestions" = "latest"
-"brew:zsh-history-substring-search" = "latest"
-"brew:zsh-syntax-highlighting" = "latest"
 
 "brew-cask:amp-app" = "latest"
 "brew-cask:arq" = "latest"
@@ -46,22 +43,28 @@ auth       sufficient     pam_tid.so
 
 [dotfiles]
 "~/.config/bat/config" = { source = "files/.config/bat/config", mode = "symlink" }
+"~/.config/fish/conf.d/prompt.fish" = { source = "files/.config/fish/conf.d/prompt.fish", mode = "symlink" }
+"~/.config/fish/config.fish" = { source = "files/.config/fish/config.fish", mode = "symlink" }
+"~/.config/fish/functions/git.fish" = { source = "files/.config/fish/functions/git.fish", mode = "symlink" }
+"~/.config/fish/functions/scratch.fish" = { source = "files/.config/fish/functions/scratch.fish", mode = "symlink" }
 "~/.config/git/config" = { source = "files/.config/git/config", mode = "symlink" }
 "~/.config/git/config-vetyfinder" = { source = "files/.config/git/config-vetyfinder", mode = "symlink" }
 "~/.config/git/ignore" = { source = "files/.config/git/ignore", mode = "symlink" }
 "~/.config/karabiner/karabiner.json" = { source = "files/.config/karabiner/karabiner.json", mode = "symlink" }
 "~/.config/openlogi/config.toml" = { source = "files/.config/openlogi/config.toml", mode = "symlink" }
-"~/.config/zsh/.zprofile" = { source = "files/.config/zsh/.zprofile", mode = "symlink" }
-"~/.config/zsh/.zshrc" = { source = "files/.config/zsh/.zshrc", mode = "symlink" }
-"~/.config/zsh/functions/git" = { source = "files/.config/zsh/functions/git", mode = "symlink" }
-"~/.config/zsh/functions/prompt-init" = { source = "files/.config/zsh/functions/prompt-init", mode = "symlink" }
-"~/.config/zsh/functions/scratch" = { source = "files/.config/zsh/functions/scratch", mode = "symlink" }
 "~/.hushlogin" = { source = "files/.hushlogin", mode = "symlink" }
 "~/.ssh/config" = { source = "files/.ssh/config", mode = "symlink" }
-"~/.zshenv" = { source = "files/.zshenv", mode = "symlink" }
+
+# Remove links left by the old zsh setup.
+"~/.config/zsh/.zprofile" = { mode = "absent" }
+"~/.config/zsh/.zshrc" = { mode = "absent" }
+"~/.config/zsh/functions/git" = { mode = "absent" }
+"~/.config/zsh/functions/prompt-init" = { mode = "absent" }
+"~/.config/zsh/functions/scratch" = { mode = "absent" }
+"~/.zshenv" = { mode = "absent" }
 
 [bootstrap.user]
-login_shell = "/opt/homebrew/bin/zsh"
+login_shell = "/opt/homebrew/bin/fish"
 
 [bootstrap.macos.dock]
 autohide = true
@@ -142,6 +145,12 @@ description = "Finish machine setup after packages, dotfiles, and macOS settings
 dir = "{{ config_root }}"
 shell = "/bin/bash -e -c"
 run = """
+# ./bin/mise only bootstraps. Use it to install the mise that shells use, which
+# then updates itself with `mise self-update`.
+if [ ! -x "$HOME/.local/bin/mise" ]; then
+  MISE_INSTALL_PATH="$HOME/.local/bin/mise" ./bin/mise version
+fi
+
 git_remote_url=$(git remote get-url origin)
 case "$git_remote_url" in
   https://github.com/*)
