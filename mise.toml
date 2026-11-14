@@ -27,6 +27,7 @@ min_version = "2026.10.18"
 "brew-cask:microsoft-teams" = "latest"
 
 "mas:1502839586" = "latest" # Hand Mirror
+"mas:1548677272" = "latest" # Save to Matter
 "mas:6720708363" = "latest" # Obsidian Web Clipper
 "mas:6745342698" = "latest" # uBlock Origin Lite
 
