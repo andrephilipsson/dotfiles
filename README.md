@@ -55,8 +55,20 @@ licensed, so it's not in here.
 ./bin/mise bootstrap                  # apply changes
 ./bin/mise bootstrap --upgrade        # apply and upgrade packages
 ./bin/mise bootstrap --only dotfiles  # just relink dotfiles
-./bin/mise run configure-hostname     # rename the Mac (edit mise.local.toml first)
+./bin/mise bootstrap --prompt-vars    # ask for missing names and apply changes
 ```
+
+Mise remembers both names on this Mac. To rename it without running the rest
+of bootstrap:
+
+```sh
+./bin/mise vars unset computer_name hostname
+./bin/mise vars prompt
+./bin/mise run configure-hostname
+```
+
+If `mise.local.toml` already sets `vars.computer_name` or `vars.hostname`,
+edit those values instead. They override saved answers.
 
 Removing a package from `mise.toml` doesn't uninstall it. Use
 `./bin/mise bootstrap packages prune --dry-run` to see what would go.

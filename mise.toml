@@ -3,6 +3,10 @@ min_version = "2026.12.20"
 [settings]
 dotfiles.root = "."
 
+[vars]
+computer_name = { prompt = "Friendly computer name (for AirDrop and sharing)", default = "" }
+hostname = { prompt = "Hostname (letters, numbers, and hyphens)", default = "" }
+
 [bootstrap]
 dotfile_groups = ["files"]
 
@@ -152,41 +156,27 @@ esac
 """
 
 [tasks.configure-hostname]
-description = "Save and apply this Mac's friendly name and hostname"
+description = "Apply this Mac's friendly name and hostname"
 dir = "{{ config_root }}"
 raw = true
 shell = "/bin/bash -e -c"
-env.DOTFILES_COMPUTER_NAME = "{{ vars.computer_name | default(value='') }}"
-env.DOTFILES_HOSTNAME = "{{ vars.hostname | default(value='') }}"
+env.DOTFILES_COMPUTER_NAME = "{{ vars.computer_name }}"
+env.DOTFILES_HOSTNAME = "{{ vars.hostname }}"
 run = """
-save_names=false
 if [ -z "$DOTFILES_COMPUTER_NAME" ] || [ -z "$DOTFILES_HOSTNAME" ]; then
-  if [ ! -t 0 ]; then
-    echo 'Set vars.computer_name and vars.hostname in mise.local.toml, or run ./bin/mise run configure-hostname in a terminal.' >&2
-    exit 1
-  fi
-  if [ -z "$DOTFILES_COMPUTER_NAME" ]; then
-    read -r -p 'Friendly computer name (for AirDrop and sharing): ' DOTFILES_COMPUTER_NAME
-  fi
-  if [ -z "$DOTFILES_HOSTNAME" ]; then
-    read -r -p 'Hostname (letters, numbers, and hyphens): ' DOTFILES_HOSTNAME
-  fi
-  save_names=true
+  echo 'Run ./bin/mise bootstrap --prompt-vars to set both Mac names.' >&2
+  exit 1
 fi
 
 if [[ ! "$DOTFILES_COMPUTER_NAME" =~ [^[:space:]] ]]; then
   echo 'The friendly computer name must not be blank.' >&2
+  echo 'To reset the saved answer, run ./bin/mise vars unset computer_name and rerun setup.' >&2
   exit 1
 fi
 if [[ ! "$DOTFILES_HOSTNAME" =~ ^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$ ]]; then
   echo 'The hostname must contain 1–63 letters, numbers, or hyphens, and must start and end with a letter or number.' >&2
+  echo 'To reset the saved answer, run ./bin/mise vars unset hostname and rerun setup.' >&2
   exit 1
-fi
-
-if "$save_names"; then
-  touch mise.local.toml
-  ./bin/mise config set --file mise.local.toml --type string -- vars.computer_name "$DOTFILES_COMPUTER_NAME"
-  ./bin/mise config set --file mise.local.toml --type string -- vars.hostname "$DOTFILES_HOSTNAME"
 fi
 
 for preference in ComputerName LocalHostName HostName; do
