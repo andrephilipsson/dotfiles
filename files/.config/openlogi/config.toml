@@ -1,4 +1,4 @@
-schema_version = 9
+schema_version = 11
 
 [app_settings]
 launch_at_login = true
@@ -18,8 +18,16 @@ ui_scale = "normal"
 device_view_mode = "grid"
 mouse_profile_target = "pointer"
 low_battery_notifications = true
-lock_key_notifications = true
+lock_key_notifications = false
 animate_desktop_switch = true
+
+[app_settings.momentum_scrolling]
+enabled = false
+pixels_per_notch = 28
+glide_shape = "smooth"
+max_glide_speed = 8000
+glide_ms = 400
+repeat_boost = 135
 
 [devices]
 
@@ -68,6 +76,11 @@ backlight = false
 easy_switch = false
 virtual_thumbwheel = false
 pointer_scaling = false
+force_sensing = false
+disable_keys = false
+onboard_profiles = false
+button_spy = false
+sidetone = false
 
 [devices."unit:2b978926".bindings]
 Forward = "BrowserForward"
@@ -97,3 +110,8 @@ backlight = false
 easy_switch = false
 virtual_thumbwheel = false
 pointer_scaling = false
+force_sensing = false
+disable_keys = false
+onboard_profiles = false
+button_spy = false
+sidetone = false
