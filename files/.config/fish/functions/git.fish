@@ -1,5 +1,5 @@
 # No arguments: status. `root`: change directory on a terminal, otherwise print
-# the root. `root COMMAND...`: evaluate a command at the root without changing
+# the root. `root COMMAND...`: run a command at the root without changing
 # the caller's directory.
 function git
     if test (count $argv) -eq 0
@@ -30,7 +30,7 @@ function git
             end
         else
             pushd $root; or return
-            eval $argv[2..]
+            $argv[2..]
             set -l command_status $status
             popd
             return $command_status

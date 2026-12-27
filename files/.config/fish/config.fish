@@ -1,7 +1,7 @@
 # Every fish reads this, scripts included, so keep the part above the
 # interactive check small.
-set -gx EDITOR vim
-set -gx VISUAL vim
+set -gx EDITOR nvim
+set -gx VISUAL nvim
 set -gx SSH_SK_PROVIDER /usr/lib/ssh-keychain.dylib
 # Resolve this file's symlink to find bin in the checkout.
 set -l dotfiles (path resolve (status filename) | path dirname | path dirname | path dirname | path dirname)
@@ -31,11 +31,6 @@ function ll --wraps eza
 end
 function vim --wraps nvim
     nvim $argv
-end
-
-# fzf: Ctrl+R searches history; Ctrl+T selects files; Alt+C selects directories.
-if test -r /opt/homebrew/opt/fzf/shell/key-bindings.fish
-    source /opt/homebrew/opt/fzf/shell/key-bindings.fish
 end
 
 # Activate after PATH setup, which puts ~/.local/bin/mise ahead of ./bin/mise.

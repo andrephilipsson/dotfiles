@@ -56,21 +56,12 @@ auth       sufficient     pam_tid.so
 "~/.hushlogin" = { source = "files/.hushlogin", mode = "symlink" }
 "~/.ssh/config" = { source = "files/.ssh/config", mode = "symlink" }
 
-# Remove links left by the old zsh setup.
-"~/.config/zsh/.zprofile" = { mode = "absent" }
-"~/.config/zsh/.zshrc" = { mode = "absent" }
-"~/.config/zsh/functions/git" = { mode = "absent" }
-"~/.config/zsh/functions/prompt-init" = { mode = "absent" }
-"~/.config/zsh/functions/scratch" = { mode = "absent" }
-"~/.zshenv" = { mode = "absent" }
-
 [bootstrap.user]
 login_shell = "/opt/homebrew/bin/fish"
 
 [bootstrap.macos.dock]
 autohide = true
 show_recents = false
-tilesize = 48
 
 [bootstrap.macos.finder]
 show_pathbar = true
@@ -98,6 +89,7 @@ FXRemoveOldTrashItems = true
 _FXSortFoldersFirstOnDesktop = true
 
 [bootstrap.macos.defaults."com.apple.dock"]
+tilesize = 48.0
 autohide-delay = 0
 autohide-time-modifier = 0.4
 
