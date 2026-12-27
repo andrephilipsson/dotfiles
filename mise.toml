@@ -6,6 +6,9 @@ dotfiles.root = "."
 [bootstrap]
 dotfile_groups = ["files"]
 
+[bootstrap.macos]
+command_line_tools = true
+
 [dotfile_groups.files]
 manifest = "git"
 

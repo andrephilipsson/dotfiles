@@ -1,0 +1,14 @@
+#!/bin/bash
+set -eu
+
+cd "$HOME"
+checkout="$HOME/Developer/dotfiles"
+wrapper=$(curl -fsSL https://raw.githubusercontent.com/andrephilipsson/dotfiles/main/bin/mise)
+
+# Pass the wrapper as code so sudo and the hostname prompts keep terminal input.
+/bin/bash -c "$wrapper" mise bootstrap macos command-line-tools apply
+/bin/bash -c "$wrapper" mise bootstrap --from https://github.com/andrephilipsson/dotfiles.git --from-dir "$checkout"
+
+# --from trusts the checkout only for that run.
+cd "$checkout"
+./bin/mise trust

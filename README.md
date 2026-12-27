@@ -8,24 +8,16 @@ As I do almost all of my development in
 
 ## New Mac
 
-Install the Command Line Tools first:
+Run this in Terminal:
 
 ```sh
-xcode-select --install
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/andrephilipsson/dotfiles/main/bin/setup)"
 ```
 
-Then clone the repo and run bootstrap:
-
-```sh
-mkdir -p ~/Developer
-git clone https://github.com/andrephilipsson/dotfiles.git ~/Developer/dotfiles
-cd ~/Developer/dotfiles
-./bin/mise trust
-./bin/mise bootstrap
-```
-
-It asks for a computer name and hostname, then installs everything except the
-App Store apps.
+The setup script uses the repo's pinned mise to install the Xcode Command Line
+Tools, clone the repo into `~/Developer/dotfiles`, and run bootstrap. It asks
+for a computer name and hostname, then installs everything except the App
+Store apps.
 
 Once it's done, open a new terminal and create a non-exportable Secure Enclave
 key for this Mac. Approve with Touch ID.
