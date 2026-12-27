@@ -20,7 +20,6 @@ command_line_tools = true
 "brew:neovim" = "latest"
 
 "brew-cask:amp-app" = "latest"
-"brew-cask:arq" = "latest"
 "brew-cask:cleanshot" = "latest"
 "brew-cask:google-chrome" = "latest"
 "brew-cask:karabiner-elements" = "latest"
