@@ -4,7 +4,6 @@ min_version = "2026.12.20"
 "brew:bat" = "latest"
 "brew:eza" = "latest"
 "brew:fish" = "latest"
-"brew:fzf" = "latest"
 "brew:mas" = "latest"
 "brew:neovim" = "latest"
 
@@ -22,7 +21,7 @@ min_version = "2026.12.20"
 
 # Work
 "brew-cask:1password" = "latest"
-"brew-cask:cloudflare-warp" = "latest"
+"brew-cask:microsoft-excel" = "latest"
 "brew-cask:microsoft-outlook" = "latest"
 "brew-cask:microsoft-teams" = "latest"
 
