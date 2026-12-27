@@ -23,7 +23,6 @@ command_line_tools = true
 "brew-cask:cleanshot" = "latest"
 "brew-cask:google-chrome" = "latest"
 "brew-cask:karabiner-elements" = "latest"
-"brew-cask:obsidian" = "latest"
 "brew-cask:openlogi" = "latest"
 "brew-cask:raycast" = "latest"
 "brew-cask:rex-app" = "latest"
@@ -39,7 +38,6 @@ command_line_tools = true
 "brew-cask:slack" = { env = "work" }
 
 "mas:1502839586" = "latest" # Hand Mirror
-"mas:6720708363" = "latest" # Obsidian Web Clipper
 "mas:6745342698" = "latest" # uBlock Origin Lite
 
 [bootstrap.brew]
