@@ -10,6 +10,7 @@ fish_add_path --global --move --path ~/.local/bin $dotfiles/bin /opt/homebrew/bi
 status is-interactive; or return
 
 set -g fish_greeting
+set -g CDPATH . ~/Developer
 
 function cat --wraps bat
     bat $argv
