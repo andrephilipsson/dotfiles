@@ -58,12 +58,27 @@ auth       sufficient     pam_tid.so
 [bootstrap.user]
 login_shell = "fish"
 
+[bootstrap.settings.macos]
+defaults_entries = [
+  { domain = "NSGlobalDomain", key = "AppleFontSmoothing", host = "current", value = 0 }, # Disable font smoothing on this Mac
+  # Free these shortcuts for Raycast.
+  { domain = "com.apple.symbolichotkeys", key = "AppleSymbolicHotKeys", path = ["64", "enabled"], value = false }, # ⌘Space: Show Spotlight
+  { domain = "com.apple.symbolichotkeys", key = "AppleSymbolicHotKeys", path = ["65", "enabled"], value = false }, # ⌥⌘Space: Search in Finder
+  # Free these shortcuts for CleanShot.
+  { domain = "com.apple.symbolichotkeys", key = "AppleSymbolicHotKeys", path = ["28", "enabled"], value = false }, # ⇧⌘3: Save full screen to a file
+  { domain = "com.apple.symbolichotkeys", key = "AppleSymbolicHotKeys", path = ["29", "enabled"], value = false }, # ⌃⇧⌘3: Copy full screen to clipboard
+  { domain = "com.apple.symbolichotkeys", key = "AppleSymbolicHotKeys", path = ["30", "enabled"], value = false }, # ⇧⌘4: Save selection to a file
+  { domain = "com.apple.symbolichotkeys", key = "AppleSymbolicHotKeys", path = ["31", "enabled"], value = false }, # ⌃⇧⌘4: Copy selection to clipboard
+  { domain = "com.apple.symbolichotkeys", key = "AppleSymbolicHotKeys", path = ["184", "enabled"], value = false }, # ⇧⌘5: Show screenshot and recording controls
+]
+
 [bootstrap.settings.macos.dock]
-autohide = true
-autohide_delay = 0
-autohide_time_modifier = 0.4
-show_recents = false
-apps = [
+autohide = true # Hide the Dock when not in use
+autohide_delay = 0 # Show it as soon as the pointer reaches the edge
+autohide_time_modifier = 0.4 # Animate the Dock over 0.4 seconds
+show_recents = false # Hide recently used apps
+mru_spaces = false # Keep Spaces in a fixed order
+apps = [ # Pin these apps in order
   "/System/Applications/Calendar.app",
   "/Applications/Spotify.app",
   # Avoid the link badge on /Applications/Safari.app.
@@ -72,38 +87,44 @@ apps = [
 ]
 
 [bootstrap.settings.macos.finder]
-show_pathbar = true
-show_extensions_warning = false
-sort_folders_first = true
-preferred_view_style = "list"
+show_pathbar = true # Show the current folder path
+show_status_bar = true # Show item count and available disk space
+show_extensions_warning = false # Skip the prompt when changing a file extension
+sort_folders_first = true # List folders first when sorting by name
+preferred_view_style = "list" # Open folders in list view by default
 
 [bootstrap.settings.macos.keyboard]
-initial_key_repeat = 10
-key_repeat = 1
-press_and_hold = false
+initial_key_repeat = 10 # Delay before a held key starts repeating
+key_repeat = 1 # Interval between repeats (lower is faster)
+press_and_hold = false # Repeat letters instead of showing the accent menu
+automatic_capitalization = false # Leave the first letter of sentences as typed
 
 [bootstrap.settings.macos.trackpad]
-tap_to_click = true
-three_finger_drag = true
+tap_to_click = true # Tap without pressing down to click
+three_finger_drag = true # Drag with three fingers without clicking
 
-[[bootstrap.settings.macos.defaults_entries]]
-domain = "NSGlobalDomain"
-key = "AppleFontSmoothing"
-host = "current"
-value = 0
+[bootstrap.settings.macos.defaults.NSGlobalDomain]
+AppleShowAllExtensions = true # Show filename extensions in Finder
+AppleInterfaceStyleSwitchesAutomatically = true # Switch between light and dark mode automatically
+NSAutomaticQuoteSubstitutionEnabled = false # Keep straight quotes
+NSAutomaticDashSubstitutionEnabled = false # Keep consecutive hyphens
+NSAutomaticPeriodSubstitutionEnabled = false # Keep two spaces instead of inserting a period
 
-[bootstrap.settings.macos.defaults]
-"NSGlobalDomain" = { AppleShowAllExtensions = true }
+[bootstrap.settings.macos.defaults."com.apple.desktopservices"]
+DSDontWriteNetworkStores = true # Skip .DS_Store files on network shares
+
+[bootstrap.settings.macos.defaults."com.apple.WindowManager"]
+EnableStandardClickToShowDesktop = false # Only reveal the desktop on wallpaper clicks in Stage Manager
+EnableTiledWindowMargins = false # Remove gaps between tiled windows
 
 [bootstrap.settings.macos.defaults."com.apple.finder"]
-QuitMenuItem = true
-# Search in the current folder by default.
-FXDefaultSearchScope = "SCcf"
-FXRemoveOldTrashItems = true
-_FXSortFoldersFirstOnDesktop = true
+QuitMenuItem = true # Allow quitting Finder with ⌘Q
+FXDefaultSearchScope = "SCcf" # Search the current folder by default
+FXRemoveOldTrashItems = true # Delete items after 30 days in the Trash
+_FXSortFoldersFirstOnDesktop = true # Sort folders first on the desktop
 
 [bootstrap.settings.macos.defaults."com.apple.dock"]
-tilesize = 48.0
+tilesize = 48.0 # Set Dock icons to 48 points
 
 # 0: No Option
 # 2: Mission Control
@@ -116,8 +137,8 @@ tilesize = 48.0
 # 11: Launchpad
 # 12: Notification Center
 # 13: Lock Screen
-wvous-bl-corner = 11
-wvous-br-corner = 4
+wvous-bl-corner = 11 # Bottom left: Launchpad
+wvous-br-corner = 4 # Bottom right: Show desktop
 
 [bootstrap.hooks]
 pre-packages = "{{ mise_bin | quote }} -C {{ config_root | quote }} run configure-hostname"
