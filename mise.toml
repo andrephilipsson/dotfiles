@@ -79,6 +79,9 @@ defaults_entries = [
   { domain = "com.apple.symbolichotkeys", key = "AppleSymbolicHotKeys", path = ["184", "enabled"], value = false }, # ⇧⌘5: Show screenshot and recording controls
 ]
 
+[bootstrap.settings.macos.power]
+displaysleep = 10 # Minutes of inactivity on battery and power adapter
+
 [bootstrap.settings.macos.dock]
 autohide = true # Hide the Dock when not in use
 autohide_delay = 0 # Show it as soon as the pointer reaches the edge
@@ -174,6 +177,26 @@ pre-packages = "{{ mise_bin | quote }} -C {{ config_root | quote }} run configur
 post-defaults = """
 chflags nohidden "$HOME/Library"
 killall Dock Finder || true
+{{ mise_bin | quote }} -C {{ config_root | quote }} run configure-screen-lock
+"""
+
+[tasks.configure-screen-lock]
+description = "Require authentication immediately after display sleep or screen saver start"
+raw = true
+shell = "/bin/bash -e -c"
+run = """
+is_immediate() {
+  sysadminctl -screenLock status 2>&1 | grep -q 'screenLock delay is immediate'
+}
+
+if ! is_immediate; then
+  echo 'Enter your Mac login password to enable immediate screen locking.'
+  sysadminctl -screenLock immediate -password -
+  if ! is_immediate; then
+    echo 'Could not verify immediate screen locking.' >&2
+    exit 1
+  fi
+fi
 """
 
 [tasks.configure-hostname]
