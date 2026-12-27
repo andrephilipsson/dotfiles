@@ -177,8 +177,24 @@ pre-packages = "{{ mise_bin | quote }} -C {{ config_root | quote }} run configur
 post-defaults = """
 chflags nohidden "$HOME/Library"
 killall Dock Finder || true
+{{ mise_bin | quote }} -C {{ config_root | quote }} run configure-display-colors
 {{ mise_bin | quote }} -C {{ config_root | quote }} run configure-screen-lock
 """
+
+[tasks.configure-display-colors]
+description = "Disable True Tone and use the warmest Night Shift from sunset to sunrise"
+shell = "/usr/bin/osascript -l JavaScript -e"
+run = '''
+$.NSBundle.bundleWithPath('/System/Library/PrivateFrameworks/CoreBrightness.framework').load
+const tone = $.NSClassFromString('CBTrueToneClient').alloc.init
+const night = $.NSClassFromString('CBBlueLightClient').alloc.init
+if (tone.supported && tone.enabled && !tone.setEnabled(false))
+  throw Error('Could not disable True Tone')
+if (!night.setMode(1)) // Sunset to sunrise
+  throw Error('Could not schedule Night Shift')
+if (!night.setStrengthCommit(1, true)) // Maximum warmth, saved across restarts
+  throw Error('Could not set Night Shift warmth')
+'''
 
 [tasks.configure-screen-lock]
 description = "Require authentication immediately after display sleep or screen saver start"
