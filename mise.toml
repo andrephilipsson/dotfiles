@@ -150,6 +150,7 @@ AutoOpenSafeDownloads = false # Don't open downloaded files automatically
 ShowStandaloneTabBar = false # Use compact tabs
 IncludeDevelopMenu = true # Enable the Develop menu
 ShowOverlayStatusBar = false # Hide link destinations on hover
+ShowFavoritesUnderSmartSearchField = false # Hide the Start Page when focusing the Smart Search field
 NewTabBehavior = 1 # Open new tabs with an empty page
 NewWindowBehavior = 1 # Open new windows with an empty page
 
