@@ -3,11 +3,20 @@ set -eu
 
 cd "$HOME"
 checkout="$HOME/Developer/dotfiles"
+if [ ! -s .ssh/id_secure_enclave ] || [ ! -s .ssh/id_secure_enclave.pub ]; then
+  echo 'Create the Secure Enclave key and add it to GitHub first. See the README.' >&2
+  exit 1
+fi
+
 wrapper=$(curl -fsSL https://raw.githubusercontent.com/andrephilipsson/dotfiles/main/bin/mise)
 
 # Pass the wrapper as code so sudo and the hostname prompts keep terminal input.
 /bin/bash -c "$wrapper" mise bootstrap macos command-line-tools apply
-/bin/bash -c "$wrapper" mise bootstrap --prompt-vars --from https://github.com/andrephilipsson/dotfiles.git --from-dir "$checkout"
+
+# The clone precedes ~/.ssh/config, and brew installs mas during this run.
+GIT_SSH_COMMAND='/usr/bin/ssh -o IdentityAgent=none -o IdentitiesOnly=yes -o SecurityKeyProvider=/usr/lib/ssh-keychain.dylib -i ~/.ssh/id_secure_enclave' \
+PATH="/opt/homebrew/bin:$PATH" \
+  /bin/bash -c "$wrapper" mise bootstrap --prompt-vars --from git@github.com:andrephilipsson/dotfiles.git --from-dir "$checkout"
 
 # --from trusts the checkout only for that run.
 cd "$checkout"

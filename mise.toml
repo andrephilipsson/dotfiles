@@ -16,6 +16,10 @@ command_line_tools = true
 [dotfile_groups.files]
 manifest = "git"
 
+[dotfiles]
+# Seed the shell's mise from the pinned binary, then let it update independently.
+"~/.local/bin/mise" = { source = "{{ mise_bin }}", mode = "copy", permissions = "0755", create_if_missing = true }
+
 [bootstrap.packages]
 "brew:bat" = "latest"
 "brew:eza" = "latest"
@@ -31,15 +35,17 @@ manifest = "git"
 "brew-cask:obsidian" = "latest"
 "brew-cask:openlogi" = "latest"
 "brew-cask:raycast" = "latest"
-"brew-cask:slack" = "latest"
+"brew-cask:rex-app" = "latest"
 "brew-cask:spotify" = "latest"
 "brew-cask:tailscale-app" = "latest"
 
 # Work
-"brew-cask:1password" = "latest"
-"brew-cask:microsoft-excel" = "latest"
-"brew-cask:microsoft-outlook" = "latest"
-"brew-cask:microsoft-teams" = "latest"
+"brew-cask:1password" = { env = "work" }
+"brew-cask:microsoft-excel" = { env = "work" }
+"brew-cask:microsoft-outlook" = { env = "work" }
+"brew-cask:microsoft-teams" = { env = "work" }
+"brew-cask:microsoft-word" = { env = "work" }
+"brew-cask:slack" = { env = "work" }
 
 "mas:1502839586" = "latest" # Hand Mirror
 "mas:6720708363" = "latest" # Obsidian Web Clipper
@@ -58,7 +64,7 @@ auth       sufficient     pam_tid.so
 """
 
 [bootstrap.user]
-login_shell = "/opt/homebrew/bin/fish"
+login_shell = "fish"
 
 [bootstrap.settings.macos.dock]
 autohide = true
@@ -121,43 +127,12 @@ tilesize = 48.0
 wvous-bl-corner = 11
 wvous-br-corner = 4
 
-[bootstrap.hooks.pre-packages]
-run = "cd {{ config_root | quote }} && ./bin/mise run configure-hostname"
-
-[bootstrap.hooks.post-defaults]
-run = """
-killall Dock || true
-killall Finder || true
-"""
-
-[tasks.bootstrap]
-description = "Finish machine setup after packages, dotfiles, and macOS settings"
-dir = "{{ config_root }}"
-shell = "/bin/bash -e -c"
-run = """
-# ./bin/mise only bootstraps. Use it to install the mise that shells use, which
-# then updates itself with `mise self-update`.
-if [ ! -x "$HOME/.local/bin/mise" ]; then
-  MISE_INSTALL_PATH="$HOME/.local/bin/mise" ./bin/mise version
-fi
-
-git_remote_url=$(git remote get-url origin)
-case "$git_remote_url" in
-  https://github.com/*)
-    ssh_remote_url="git@github.com:${git_remote_url#https://github.com/}"
-    # Do not switch until both host trust and repository access work over SSH.
-    if GIT_SSH_COMMAND='ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=yes' git ls-remote "$ssh_remote_url" HEAD >/dev/null 2>&1; then
-      git remote set-url origin "$ssh_remote_url"
-    else
-      echo 'Keeping HTTPS: finish Secure Enclave SSH setup, then run ./bin/mise run bootstrap again.'
-    fi
-    ;;
-esac
-"""
+[bootstrap.hooks]
+pre-packages = "{{ mise_bin | quote }} -C {{ config_root | quote }} run configure-hostname"
+post-defaults = "killall Dock Finder || true"
 
 [tasks.configure-hostname]
 description = "Apply this Mac's friendly name and hostname"
-dir = "{{ config_root }}"
 raw = true
 shell = "/bin/bash -e -c"
 env.DOTFILES_COMPUTER_NAME = "{{ vars.computer_name }}"
@@ -192,3 +167,44 @@ for preference in ComputerName LocalHostName HostName; do
   fi
 done
 """
+
+[doctor.checks.secure-enclave]
+description = "Secure Enclave key reference and public key exist"
+run = 'test -s ~/.ssh/id_secure_enclave && test -s ~/.ssh/id_secure_enclave.pub'
+hint = "Follow the Secure Enclave instructions in README.md."
+
+[doctor.checks.github]
+description = "GitHub has an entry in known_hosts"
+run = "ssh-keygen -f ~/.ssh/known_hosts -F github.com >/dev/null"
+hint = "Verify GitHub's SSH host fingerprint before accepting it."
+
+[doctor.checks.signing]
+description = "Git signs commits with the Secure Enclave key"
+run = '''
+test "$(git config --bool commit.gpgsign)" = true &&
+test "$(git config gpg.format)" = ssh &&
+test "$(git config --path user.signingkey)" = "$HOME/.ssh/id_secure_enclave"
+'''
+hint = "Check the signing settings in ~/.config/git/config and any local overrides."
+
+[doctor.checks.hostname]
+description = "Mac names match the saved answers"
+run = '''
+test -n {{ vars.computer_name | quote }} && test -n {{ vars.hostname | quote }} &&
+test "$(scutil --get ComputerName)" = {{ vars.computer_name | quote }} &&
+test "$(scutil --get LocalHostName)" = {{ vars.hostname | quote }} &&
+test "$(scutil --get HostName)" = {{ vars.hostname | quote }}
+'''
+hint = "Run ./bin/mise vars prompt, then ./bin/mise run configure-hostname."
+
+[doctor.checks.mise]
+description = "Standalone mise runs outside the checkout"
+run = 'cd "$HOME" && test -n "$(./.local/bin/mise version)"'
+hint = "Run ./bin/mise bootstrap --only dotfiles to install a missing binary."
+
+[doctor.checks.font]
+description = "Berkeley Mono is available"
+run = '''
+osascript -l JavaScript -e 'ObjC.import("AppKit"); $.NSFontManager.sharedFontManager.availableFontFamilies.containsObject("Berkeley Mono")' | grep -qx true
+'''
+hint = "Install Berkeley Mono from https://usgraphics.com/products/berkeley-mono."

@@ -1,74 +1,71 @@
 # Dotfiles
 
-My personal dotfiles. It's mostly here so I can get a new machine running
-quickly, but feel free to poke around and borrow whatever you like.
-
-As I do almost all of my development in
-[Orbs](https://ampcode.com/what-are-orbs), this is intentionally very minimal.
+I do most of my development in [Orbs](https://ampcode.com/what-are-orbs),
+so I keep my Mac pretty bare.
 
 ## New Mac
 
-Run this in Terminal:
+Sign in to the App Store before running setup.
 
-```sh
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/andrephilipsson/dotfiles/main/bin/setup)"
-```
-
-The setup script uses the repo's pinned mise to install the Xcode Command Line
-Tools, clone the repo into `~/Developer/dotfiles`, and run bootstrap. It asks
-for a computer name and hostname, then installs everything except the App
-Store apps.
-
-Once it's done, open a new terminal and create a non-exportable Secure Enclave
-key for this Mac. Approve with Touch ID.
+Create a Secure Enclave SSH key if this Mac doesn't have one yet.
+Use Touch ID and press Enter at the PIN prompt.
 
 ```sh
 mkdir -p ~/.ssh &&
 cd ~/.ssh &&
+test ! -e id_secure_enclave && test ! -e id_secure_enclave.pub &&
 /usr/sbin/sc_auth create-ctk-identity -l ssh -k p-256-ne -t bio &&
 /usr/bin/ssh-keygen -w /usr/lib/ssh-keychain.dylib -K -N "" &&
 mv -i id_ecdsa_sk_rk_ssh id_secure_enclave &&
 mv -i id_ecdsa_sk_rk_ssh.pub id_secure_enclave.pub
 ```
 
-Leave the authenticator PIN blank and press Enter. The file without `.pub` is
-a key reference, the private key stays in the Secure Enclave.
+Copy the public key and add it to [GitHub](https://github.com/settings/keys)
+twice, once for authentication and once for signing.
 
-Add `~/.ssh/id_secure_enclave.pub` to GitHub as both an authentication key and
-a signing key.
+```sh
+pbcopy < ~/.ssh/id_secure_enclave.pub
+```
 
-Sign in to the App Store, then open a new terminal and run bootstrap again. This time it picks up the App
-Store apps and switches the repo over to SSH:
+Run setup. Check [GitHub's SSH fingerprint](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints)
+before accepting the connection.
+
+```sh
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/andrephilipsson/dotfiles/main/bin/setup)"
+```
+
+Install [Berkeley Mono](https://usgraphics.com/products/berkeley-mono) by hand,
+then open a new terminal and check the setup:
 
 ```sh
 cd ~/Developer/dotfiles
-./bin/mise bootstrap
+./bin/mise doctor project
 ```
 
-Last thing: install
-[Berkeley Mono](https://usgraphics.com/products/berkeley-mono) by hand. It's
-licensed, so it's not in here.
+## Work Mac
+
+To install work apps, run this from the repo root:
+
+```sh
+grep -Fxq 'env = ["work"]' .miserc.local.toml 2>/dev/null ||
+  echo 'env = ["work"]' >> .miserc.local.toml &&
+  ./bin/mise bootstrap
+```
 
 ## Commands
 
 ```sh
-./bin/mise bootstrap                  # apply changes
-./bin/mise bootstrap --upgrade        # apply and upgrade packages
-./bin/mise bootstrap --only dotfiles  # just relink dotfiles
-./bin/mise bootstrap --prompt-vars    # ask for missing names and apply changes
+./bin/mise bootstrap                           # apply changes
+./bin/mise bootstrap --upgrade                 # upgrade packages too
+./bin/mise bootstrap --only dotfiles           # relink dotfiles
+./bin/mise bootstrap packages prune --dry-run  # preview removals
+mise self-update                               # update the shell copy, not the repo pin
 ```
 
-Mise remembers both names on this Mac. To rename it without running the rest
-of bootstrap:
+To rename this Mac:
 
 ```sh
 ./bin/mise vars unset computer_name hostname
 ./bin/mise vars prompt
 ./bin/mise run configure-hostname
 ```
-
-If `mise.local.toml` already sets `vars.computer_name` or `vars.hostname`,
-edit those values instead. They override saved answers.
-
-Removing a package from `mise.toml` doesn't uninstall it. Use
-`./bin/mise bootstrap packages prune --dry-run` to see what would go.
