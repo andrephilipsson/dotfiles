@@ -44,13 +44,8 @@ cd ~/Developer/dotfiles
 
 ## Work Mac
 
-To install work apps, run this from the repo root:
-
-```sh
-grep -Fxq 'env = ["work"]' .miserc.local.toml 2>/dev/null ||
-  echo 'env = ["work"]' >> .miserc.local.toml &&
-  ./bin/mise bootstrap
-```
+Add `env = ["work"]` to `.miserc.local.toml` in the repo root, then run
+`./bin/mise bootstrap` to install work apps.
 
 ## Commands
 
@@ -62,10 +57,9 @@ grep -Fxq 'env = ["work"]' .miserc.local.toml 2>/dev/null ||
 mise self-update                               # update the shell copy, not the repo pin
 ```
 
-To rename this Mac:
+To rename this Mac, replace both names below:
 
 ```sh
-./bin/mise vars unset computer_name hostname
-./bin/mise vars prompt
+./bin/mise vars prompt computer_name="André's MacBook Pro" hostname=mbp
 ./bin/mise run configure-hostname
 ```

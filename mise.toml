@@ -1,24 +1,16 @@
 min_version = "2026.12.20"
 
-[settings]
-dotfiles.root = "."
-
 [vars]
-computer_name = { prompt = "Friendly computer name (for AirDrop and sharing)", default = "" }
-hostname = { prompt = "Hostname (letters, numbers, and hyphens)", default = "" }
-
-[bootstrap]
-dotfile_groups = ["files"]
+computer_name = { prompt = "Friendly computer name (for AirDrop and sharing)", default = "André's MacBook Pro" }
+hostname = { prompt = "Hostname (letters, numbers, and hyphens)", default = "mbp" }
 
 [bootstrap.macos]
 command_line_tools = true
 
-[dotfile_groups.files]
-manifest = "git"
-
 [dotfiles]
+"~" = { source = "files", mode = "symlink-each", manifest = "git" }
 # Seed the shell's mise from the pinned binary, then let it update independently.
-"~/.local/bin/mise" = { source = "{{ mise_bin }}", mode = "copy", permissions = "0755", create_if_missing = true }
+"~/.local/bin/mise" = { source = "{{ mise_bin }}", mode = "copy", create_if_missing = true }
 
 [bootstrap.packages]
 "brew:bat" = "latest"
