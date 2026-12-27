@@ -60,6 +60,14 @@ login_shell = "fish"
 [bootstrap.settings.macos]
 defaults_entries = [
   { domain = "NSGlobalDomain", key = "AppleFontSmoothing", host = "current", value = 0 }, # Disable font smoothing on this Mac
+  # Use list view without replacing each location's other Finder settings.
+  { domain = "com.apple.finder", key = "ComputerViewSettings", path = ["CustomViewStyle"], value = "Nlsv" },
+  { domain = "com.apple.finder", key = "NetworkViewSettings", path = ["CustomViewStyle"], value = "Nlsv" },
+  { domain = "com.apple.finder", key = "ICloudViewSettings", path = ["CustomViewStyle"], value = "Nlsv" },
+  { domain = "com.apple.finder", key = "IDataSeparatedCloudViewSettings", path = ["CustomViewStyle"], value = "Nlsv" },
+  { domain = "com.apple.finder", key = "TagsViewSettings", path = ["CustomViewStyle"], value = "Nlsv" },
+  { domain = "com.apple.finder", key = "TrashViewSettings", path = ["CustomViewStyle"], value = "Nlsv" },
+  { domain = "com.apple.finder", key = "PackageViewSettings", path = ["CustomViewStyle"], value = "Nlsv" },
   # Free these shortcuts for Raycast.
   { domain = "com.apple.symbolichotkeys", key = "AppleSymbolicHotKeys", path = ["64", "enabled"], value = false }, # ⌘Space: Show Spotlight
   { domain = "com.apple.symbolichotkeys", key = "AppleSymbolicHotKeys", path = ["65", "enabled"], value = false }, # ⌥⌘Space: Search in Finder
@@ -118,9 +126,31 @@ EnableTiledWindowMargins = false # Remove gaps between tiled windows
 
 [bootstrap.settings.macos.defaults."com.apple.finder"]
 QuitMenuItem = true # Allow quitting Finder with ⌘Q
+NewWindowTarget = "PfDo" # Open new Finder windows in Documents
 FXDefaultSearchScope = "SCcf" # Search the current folder by default
+FXPreferredSearchViewStyle = "Nlsv" # Show search results in list view
+SearchRecentsSavedViewStyle = "Nlsv" # Show Recents in list view
+SearchSharedDocumentsSavedViewStyle = "Nlsv" # Show Shared in list view
 FXRemoveOldTrashItems = true # Delete items after 30 days in the Trash
 _FXSortFoldersFirstOnDesktop = true # Sort folders first on the desktop
+
+# The .plist suffix keeps mise from targeting Calendar's sandbox container.
+[bootstrap.settings.macos.defaults."com.apple.iCal.plist"]
+"Show Week Numbers" = true
+"n days of week" = 7
+"scroll by weeks in week view" = true
+"first minute of work hours" = 480 # 08:00
+"last minute of work hours" = 1020 # 17:00
+"number of hours displayed" = 14
+
+[bootstrap.settings.macos.defaults."com.apple.Safari"]
+Command1Through9SwitchesTabs = true # Switch tabs with ⌘1–9
+AutoOpenSafeDownloads = false # Don't open downloaded files automatically
+ShowStandaloneTabBar = false # Use compact tabs
+IncludeDevelopMenu = true # Enable the Develop menu
+ShowOverlayStatusBar = false # Hide link destinations on hover
+NewTabBehavior = 1 # Open new tabs with an empty page
+NewWindowBehavior = 1 # Open new windows with an empty page
 
 [bootstrap.settings.macos.defaults."com.apple.dock"]
 tilesize = 48.0 # Set Dock icons to 48 points
@@ -141,7 +171,10 @@ wvous-br-corner = 4 # Bottom right: Show desktop
 
 [bootstrap.hooks]
 pre-packages = "{{ mise_bin | quote }} -C {{ config_root | quote }} run configure-hostname"
-post-defaults = "killall Dock Finder || true"
+post-defaults = """
+chflags nohidden "$HOME/Library"
+killall Dock Finder || true
+"""
 
 [tasks.configure-hostname]
 description = "Apply this Mac's friendly name and hostname"
@@ -208,6 +241,14 @@ test "$(scutil --get LocalHostName)" = {{ vars.hostname | quote }} &&
 test "$(scutil --get HostName)" = {{ vars.hostname | quote }}
 '''
 hint = "Run ./bin/mise vars prompt, then ./bin/mise run configure-hostname."
+
+[doctor.checks.icloud]
+description = "Finder reports iCloud Drive is enabled for Desktop and Documents"
+run = '''
+test "$(defaults read com.apple.finder FXICloudDriveDesktop)" = 1 &&
+test "$(defaults read com.apple.finder FXICloudDriveDocuments)" = 1
+'''
+hint = "In System Settings → Apple Account → iCloud → Drive, enable Sync this Mac and Desktop & Documents Folders."
 
 [doctor.checks.mise]
 description = "Standalone mise runs outside the checkout"
