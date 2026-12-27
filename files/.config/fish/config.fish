@@ -34,10 +34,4 @@ function vim --wraps nvim
 end
 
 # Activate after PATH setup, which puts ~/.local/bin/mise ahead of ./bin/mise.
-# Keep directory/command updates, but do no external work for an empty Enter.
-# Activation already applies the initial environment.
 mise activate fish | source
-functions --erase __mise_env_eval_on_prompt
-function _mise_postexec --on-event fish_postexec
-    __mise_env_eval
-end

@@ -1,5 +1,14 @@
 min_version = "2026.12.20"
 
+[settings]
+dotfiles.root = "."
+
+[bootstrap]
+dotfile_groups = ["files"]
+
+[dotfile_groups.files]
+manifest = "git"
+
 [bootstrap.packages]
 "brew:bat" = "latest"
 "brew:eza" = "latest"
@@ -41,57 +50,55 @@ content = """
 auth       sufficient     pam_tid.so
 """
 
-[dotfiles]
-"~/.config/bat/config" = { source = "files/.config/bat/config", mode = "symlink" }
-"~/.config/fish/conf.d/prompt.fish" = { source = "files/.config/fish/conf.d/prompt.fish", mode = "symlink" }
-"~/.config/fish/config.fish" = { source = "files/.config/fish/config.fish", mode = "symlink" }
-"~/.config/fish/functions/git.fish" = { source = "files/.config/fish/functions/git.fish", mode = "symlink" }
-"~/.config/fish/functions/scratch.fish" = { source = "files/.config/fish/functions/scratch.fish", mode = "symlink" }
-"~/.config/git/config" = { source = "files/.config/git/config", mode = "symlink" }
-"~/.config/git/config-vetyfinder" = { source = "files/.config/git/config-vetyfinder", mode = "symlink" }
-"~/.config/git/ignore" = { source = "files/.config/git/ignore", mode = "symlink" }
-"~/.config/karabiner/karabiner.json" = { source = "files/.config/karabiner/karabiner.json", mode = "symlink" }
-"~/.config/nvim/init.lua" = { source = "files/.config/nvim/init.lua", mode = "symlink" }
-"~/.config/openlogi/config.toml" = { source = "files/.config/openlogi/config.toml", mode = "symlink" }
-"~/.hushlogin" = { source = "files/.hushlogin", mode = "symlink" }
-"~/.ssh/config" = { source = "files/.ssh/config", mode = "symlink" }
-
 [bootstrap.user]
 login_shell = "/opt/homebrew/bin/fish"
 
-[bootstrap.macos.dock]
+[bootstrap.settings.macos.dock]
 autohide = true
+autohide_delay = 0
+autohide_time_modifier = 0.4
 show_recents = false
+apps = [
+  "/System/Applications/Calendar.app",
+  "/Applications/Spotify.app",
+  # Avoid the link badge on /Applications/Safari.app.
+  "/System/Cryptexes/App/System/Applications/Safari.app",
+  "/Applications/Amp.app",
+]
 
-[bootstrap.macos.finder]
+[bootstrap.settings.macos.finder]
 show_pathbar = true
 show_extensions_warning = false
+sort_folders_first = true
 preferred_view_style = "list"
 
-[bootstrap.macos.keyboard]
+[bootstrap.settings.macos.keyboard]
 initial_key_repeat = 10
 key_repeat = 1
 press_and_hold = false
 
-[bootstrap.macos.trackpad]
+[bootstrap.settings.macos.trackpad]
 tap_to_click = true
 three_finger_drag = true
 
-[bootstrap.macos.defaults]
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "NSGlobalDomain"
+key = "AppleFontSmoothing"
+host = "current"
+value = 0
+
+[bootstrap.settings.macos.defaults]
 "NSGlobalDomain" = { AppleShowAllExtensions = true }
 
-[bootstrap.macos.defaults."com.apple.finder"]
+[bootstrap.settings.macos.defaults."com.apple.finder"]
 QuitMenuItem = true
-_FXSortFoldersFirst = true
 # Search in the current folder by default.
 FXDefaultSearchScope = "SCcf"
 FXRemoveOldTrashItems = true
 _FXSortFoldersFirstOnDesktop = true
 
-[bootstrap.macos.defaults."com.apple.dock"]
+[bootstrap.settings.macos.defaults."com.apple.dock"]
 tilesize = 48.0
-autohide-delay = 0
-autohide-time-modifier = 0.4
 
 # 0: No Option
 # 2: Mission Control
@@ -112,23 +119,6 @@ run = "cd {{ config_root | quote }} && ./bin/mise run configure-hostname"
 
 [bootstrap.hooks.post-defaults]
 run = """
-defaults write com.apple.dock persistent-apps -array
-
-for dock_item in \
-  /System/Applications/Calendar.app \
-  /Applications/Spotify.app \
-  /Applications/Safari.app \
-  /Applications/Amp.app
-do
-  # Do not add missing apps to the Dock.
-  [ -d "$dock_item" ] || continue
-  # Safari's /Applications entry is a symlink; pin the app without a link badge.
-  dock_item=$(/bin/realpath "$dock_item")
-  defaults write com.apple.dock persistent-apps -array-add "<dict><key>tile-data</key><dict><key>file-data</key><dict><key>_CFURLString</key><string>$dock_item</string><key>_CFURLStringType</key><integer>0</integer></dict></dict></dict>"
-done
-
-defaults -currentHost write -g AppleFontSmoothing -int 0
-
 killall Dock || true
 killall Finder || true
 """
