@@ -241,6 +241,14 @@ for preference in ComputerName LocalHostName HostName; do
     sudo scutil --set "$preference" "$intended_name"
   fi
 done
+
+# The Mac app defaults to ComputerName. First bootstrap runs before installation.
+tailscale=/Applications/Tailscale.app/Contents/MacOS/Tailscale
+if [ -x "$tailscale" ] && "$tailscale" status --json | /usr/bin/plutil -extract BackendState raw -o - - | grep -qx Running; then
+  "$tailscale" set --hostname="$DOTFILES_HOSTNAME"
+else
+  echo 'After connecting Tailscale, rerun ./bin/mise bootstrap to set its machine name.'
+fi
 """
 
 [doctor.checks.secure-enclave]

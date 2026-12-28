@@ -34,11 +34,13 @@ before accepting the connection.
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/andrephilipsson/dotfiles/main/bin/setup)"
 ```
 
-Install [Berkeley Mono](https://usgraphics.com/products/berkeley-mono) by hand,
-then open a new terminal and check the setup:
+Install [Berkeley Mono](https://usgraphics.com/products/berkeley-mono) by hand
+and connect Tailscale. In a new terminal, rerun bootstrap to apply the saved
+hostname to Tailscale, then check the setup:
 
 ```sh
 cd ~/Developer/dotfiles
+./bin/mise bootstrap
 ./bin/mise doctor project
 ```
 
