@@ -29,14 +29,6 @@ command_line_tools = true
 "brew-cask:spotify" = "latest"
 "brew-cask:tailscale-app" = "latest"
 
-# Work
-"brew-cask:1password" = { env = "work" }
-"brew-cask:microsoft-excel" = { env = "work" }
-"brew-cask:microsoft-outlook" = { env = "work" }
-"brew-cask:microsoft-teams" = { env = "work" }
-"brew-cask:microsoft-word" = { env = "work" }
-"brew-cask:slack" = { env = "work" }
-
 "mas:1502839586" = "latest" # Hand Mirror
 "mas:6745342698" = "latest" # uBlock Origin Lite
 

@@ -1,0 +1,11 @@
+{
+  "default": "Safari",
+  "rules": [
+    {
+      "browser": "Google Chrome",
+      "contains": ["vetyfinder"],
+      "domains": ["vetydev.com"],
+      "hostPaths": ["*.awsapps.com/start"]
+    }
+  ]
+}

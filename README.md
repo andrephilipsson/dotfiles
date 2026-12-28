@@ -42,10 +42,16 @@ cd ~/Developer/dotfiles
 ./bin/mise doctor project
 ```
 
-## Work Mac
+## Profiles
 
-Add `env = ["work"]` to `.miserc.local.toml` in the repo root, then run
-`./bin/mise bootstrap` to install work apps.
+| Profile | Setup | Dotfiles |
+| --- | --- | --- |
+| Shared (every Mac) | [mise.toml](mise.toml) | [files/](files/) |
+| Work (adds to shared) | [mise.work.toml](mise.work.toml) | [files.work/](files.work/) |
+
+On a work Mac, add `env = ["work"]` to `.miserc.local.toml` and run
+`./bin/mise bootstrap`. Approve Traffic Control as the default browser.
+[Routing rules](files.work/.config/traffic-control/config.json) reload on save.
 
 ## Commands
 

@@ -1,0 +1,24 @@
+[bootstrap.packages]
+"brew-cask:1password" = "latest"
+"brew-cask:microsoft-excel" = "latest"
+"brew-cask:microsoft-outlook" = "latest"
+"brew-cask:microsoft-teams" = "latest"
+"brew-cask:microsoft-word" = "latest"
+"brew-cask:slack" = "latest"
+
+[dotfiles]
+"~/.config" = { source = "files.work/.config", mode = "symlink-each", manifest = "git" }
+
+[tasks.bootstrap]
+run = [
+  { task = "traffic-control:install" },
+  { task = "traffic-control:default" },
+]
+
+[tasks."traffic-control:install"]
+description = "Build Traffic Control and start it at login"
+run = "sh traffic-control/install.sh"
+
+[tasks."traffic-control:default"]
+description = "Ask macOS to use Traffic Control for web links"
+run = "/usr/bin/swift traffic-control/set-default.swift"
