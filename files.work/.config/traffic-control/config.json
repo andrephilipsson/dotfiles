@@ -4,7 +4,7 @@
     {
       "browser": "Google Chrome",
       "contains": ["vetyfinder"],
-      "domains": ["vetydev.com"],
+      "domains": ["vetydev.com", "go"],
       "hostPaths": ["*.awsapps.com/start"]
     }
   ]
